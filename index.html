@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BiblioFlow — Library &amp; Members Dashboard</title>
+  <style>
+    :root {
+      --sidebar-bg: #162a3d;
+      --sidebar-hover: #203b54;
+      --sidebar-active: #274968;
+      --sidebar-border: rgba(255, 255, 255, 0.08);
+      --app-bg: #f4f7fa;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text: #162a3d;
+      --muted: #64748b;
+      --border: #dce4ec;
+      --accent: #274968;
+      --accent-hover: #1b354d;
+      --emp-bg: #fef5e7;
+      --emp-border: #f5d09a;
+      --emp-text: #b45309;
+      --ret-bg: #eafaf6;
+      --ret-border: #9de2d1;
+      --ret-text: #0f766e;
+      --del-bg: #fdecec;
+      --del-border: #f5b7b7;
+      --del-text: #b91c1c;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --shadow: 0 2px 10px rgba(22, 42, 61, 0.05);
+    }
+    * { box-sizing: border-box; font-family: "Inter", system-ui, -apple-system, sans-serif; }
+    html, body { margin: 0; padding: 0; width: 100%; min-height: 100vh; background: var(--app-bg); color: var(--text); }
+    .shell { width: 100%; min-height: 100vh; display: grid; grid-template-columns: 245px minmax(0, 1fr); }
+    @media (max-width: 900px) { .shell { grid-template-columns: 1fr; } }
+    .sidebar { background: var(--sidebar-bg); color: #e2e8f0; padding: 26px 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; }
+    .profile-box { display: flex; flex-direction: column; align-items: center; text-align: center; padding-bottom: 18px; border-bottom: 1px solid var(--sidebar-border); }
+    .avatar { width: 66px; height: 66px; border-radius: 50%; background: linear-gradient(135deg, #3b82f6, #14b8a6); color: #fff; font-weight: 700; font-size: 21px; display: grid; place-items: center; border: 3px solid rgba(255,255,255,0.22); margin-bottom: 10px; }
+    .profile-name { font-size: 15px; font-weight: 650; color: #fff; }
+    .profile-sub { font-size: 11.5px; color: #94a3b8; margin-top: 2px; word-break: break-all; }
+    .nav-list { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; }
+    .nav-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 14px; border-radius: 9px; background: transparent; color: #cbd5e1; border: none; font-size: 13.5px; font-weight: 500; text-align: left; cursor: pointer; }
+    .nav-item:hover { background: var(--sidebar-hover); color: #fff; }
+    .nav-item.active { background: var(--sidebar-active); color: #fff; font-weight: 600; }
+    .sidebar-footer { border-top: 1px solid var(--sidebar-border); padding-top: 14px; }
+    .main-area { display: flex; flex-direction: column; min-width: 0; width: 100%; }
+    .topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 16px 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+    .welcome-title { font-size: 18px; font-weight: 700; }
+    .welcome-sub { font-size: 12px; color: var(--muted); }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex: 1; max-width: 480px; justify-content: flex-end; }
+    .search-box { flex: 1; min-width: 190px; }
+    .search-box input { width: 100%; padding: 9px 15px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-soft); font-size: 13px; }
+    .content { padding: 24px 28px 36px; display: flex; flex-direction: column; gap: 20px; width: 100%; }
+    .view-section { display: none; flex-direction: column; gap: 20px; width: 100%; }
+    .view-section.active-view { display: flex; }
+    .overview-panel { background: #dfe8f0; border: 1px solid #cbd7e3; border-radius: var(--radius-lg); padding: 16px 18px; }
+    .overview-label { font-size: 13.5px; font-weight: 650; margin-bottom: 12px; }
+    .kpi-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 980px) { .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 520px) { .kpi-row { grid-template-columns: 1fr; } }
+    .kpi-tile { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px 16px; display: flex; align-items: center; gap: 12px; box-shadow: var(--shadow); }
+    .kpi-tile.warn { background: #fff9f2; border-color: #f3d1b0; }
+    .kpi-icon { width: 40px; height: 40px; border-radius: 10px; background: #eef3f8; color: var(--accent); display: grid; place-items: center; font-weight: 700; font-size: 15px; flex-shrink: 0; }
+    .kpi-tile.warn .kpi-icon { background: #fdebd7; color: #c2410c; }
+    .kpi-val { font-size: 21px; font-weight: 750; line-height: 1.15; }
+    .kpi-name { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .split-2 { display: grid; grid-template-columns: 1fr 1.35fr; gap: 18px; }
+    .split-member { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 960px) { .split-2, .split-member { grid-template-columns: 1fr; } }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px 22px; box-shadow: var(--shadow); }
+    .panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px; }
+    .panel-title { margin: 0; font-size: 15.5px; font-weight: 700; }
+    .panel-meta { font-size: 12px; color: var(--muted); }
+    .member-card { background: linear-gradient(135deg, #162a3d 0%, #244666 100%); color: #fff; border-radius: 16px; padding: 20px 22px; box-shadow: 0 12px 28px rgba(22, 42, 61, 0.22); }
+    .member-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .member-card-brand { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #93c5fd; }
+    .member-card-type { background: rgba(255,255,255,0.14); padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+    .member-card-name { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+    .member-card-contact { font-size: 12.5px; color: #cbd5e1; margin-bottom: 16px; }
+    .member-card-footer { display: flex; justify-content: space-between; align-items: flex-end; border-top: 1px solid rgba(255,255,255,0.14); padding-top: 12px; font-size: 12px; }
+    .member-code { font-family: monospace; font-size: 14px; font-weight: 700; letter-spacing: 0.05em; color: #5eead4; }
+    .donut-wrap { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; justify-content: center; padding: 8px 0; }
+    .legend-list { display: flex; flex-direction: column; gap: 10px; font-size: 13.5px; }
+    .legend-item { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+    .dot { width: 11px; height: 11px; border-radius: 3px; flex-shrink: 0; }
+    .bars-list { display: flex; flex-direction: column; gap: 11px; }
+    .bar-row { display: grid; grid-template-columns: 145px 1fr 80px; gap: 12px; align-items: center; font-size: 13px; }
+    .bar-name { font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bar-track { height: 10px; background: #eef2f6; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--sidebar-bg); border-radius: 999px; }
+    .bar-val { text-align: right; color: var(--muted); font-weight: 600; font-size: 12px; }
+    .add-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) auto; gap: 12px; align-items: center; }
+    .member-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+    .span-2 { grid-column: span 2; }
+    @media (max-width: 960px) { .add-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 520px) { .add-grid, .member-form-grid { grid-template-columns: 1fr; } .span-2 { grid-column: span 1; } }
+    .filter-strip { display: grid; grid-template-columns: 0.9fr 1.5fr auto; gap: 12px; margin-bottom: 14px; align-items: center; }
+    @media (max-width: 760px) { .filter-strip { grid-template-columns: 1fr; } }
+    input, select { width: 100%; padding: 9.5px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-soft); font-size: 13px; color: var(--text); }
+    button.btn-primary { padding: 10px 16px; border-radius: 8px; border: none; background: var(--accent); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    button.btn-sec { padding: 9.5px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .act-btn { padding: 6px 10px; border-radius: 7px; font-size: 11.5px; font-weight: 600; cursor: pointer; border: 1px solid transparent; }
+    .act-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .act-emp { background: var(--emp-bg); color: var(--emp-text); border-color: var(--emp-border); }
+    .act-ret { background: var(--ret-bg); color: var(--ret-text); border-color: var(--ret-border); }
+    .act-del { background: var(--del-bg); color: var(--del-text); border-color: var(--del-border); }
+    .act-card { background: #eef3f8; color: var(--accent); border-color: #cbd5e1; }
+    .table-box { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; min-width: 640px; }
+    th { background: var(--surface-soft); color: var(--muted); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--border); }
+    td { padding: 12px 14px; border-bottom: 1px solid var(--border); font-size: 13.5px; vertical-align: middle; }
+    tbody tr:last-child td { border-bottom: none; }
+    .pill { display: inline-block; padding: 3.5px 10px; border-radius: 999px; font-size: 11px; font-weight: 650; }
+    .pill-ok { background: var(--ret-bg); color: var(--ret-text); }
+    .pill-no { background: var(--del-bg); color: var(--del-text); }
+    .pill-emp { background: var(--emp-bg); color: var(--emp-text); }
+    .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .feedback { font-size: 13px; font-weight: 600; min-height: 18px; }
+    .fb-ok { color: var(--ret-text); }
+    .fb-err { color: var(--del-text); }
+    .empty-msg { text-align: center; color: var(--muted); padding: 22px 12px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div>
+        <div class="profile-box">
+          <div class="avatar">AL</div>
+          <div class="profile-name">Amna Lakhal</div>
+          <div class="profile-sub">amna.lakhal@polytechnicien.tn</div>
+        </div>
+        <nav class="nav-list">
+          <button type="button" class="nav-item active" data-view="view-dashboard" onclick="changerVue('view-dashboard', this)"><span>▦</span> Dashboard</button>
+          <button type="button" class="nav-item" data-view="view-abonnes" onclick="changerVue('view-abonnes', this)"><span>🪪</span> Abonnés &amp; Cartes</button>
+          <button type="button" class="nav-item" data-view="view-catalogue" onclick="changerVue('view-catalogue', this)"><span>▤</span> Catalogue</button>
+          <button type="button" class="nav-item" data-view="view-add" onclick="changerVue('view-add', this)"><span>＋</span> Ajouter livre</button>
+          <button type="button" class="nav-item" data-view="view-activity" onclick="changerVue('view-activity', this)"><span>⇄</span> Prêts &amp; Retours</button>
+          <button type="button" class="nav-item" data-view="view-analytics" onclick="changerVue('view-analytics', this)"><span>◔</span> Statistiques</button>
+        </nav>
+      </div>
+      <div class="sidebar-footer">
+        <button type="button" class="nav-item" onclick="rafraichirTout()"><span>↻</span> Synchroniser DB</button>
+      </div>
+    </aside>
+    <div class="main-area">
+      <header class="topbar">
+        <div>
+          <div class="welcome-title" id="sectionHeading">Welcome Amna !</div>
+          <div class="welcome-sub">BiblioFlow · FastAPI (:8002) &amp; MongoDB</div>
+        </div>
+        <div class="topbar-actions">
+          <div class="search-box"><input type="text" id="searchInput" placeholder="Search titre, auteur, catégorie..." /></div>
+          <button type="button" class="btn-sec" onclick="resetFiltres()">Reset</button>
+        </div>
+      </header>
+      <main class="content">
+        <div id="msg" class="feedback" style="margin:0; min-height:0;"></div>
+        <div id="view-dashboard" class="view-section active-view">
+          <section class="overview-panel">
+            <div class="overview-label">Over View</div>
+            <div class="kpi-row">
+              <div class="kpi-tile"><div class="kpi-icon">B</div><div><div class="kpi-val" data-kpi="titres">0</div><div class="kpi-name">Total Titres</div></div></div>
+              <div class="kpi-tile"><div class="kpi-icon">🪪</div><div><div class="kpi-val" data-kpi="abonnes">0</div><div class="kpi-name">Abonnés Actifs</div></div></div>
+              <div class="kpi-tile"><div class="kpi-icon">#</div><div><div class="kpi-val" data-kpi="exemplaires">0</div><div class="kpi-name">Total Exemplaires</div></div></div>
+              <div class="kpi-tile warn"><div class="kpi-icon">!</div><div><div class="kpi-val" data-kpi="indisponibles">0</div><div class="kpi-name">Out of Stock</div></div></div>
+            </div>
+          </section>
+          <section class="split-2">
+            <div class="panel">
+              <div class="panel-head"><h2 class="panel-title">Disponibilité Catalogue</h2><span class="panel-meta" data-role="dispo-pct">0%</span></div>
+              <div class="donut-wrap">
+                <svg width="132" height="132" viewBox="0 0 132 132">
+                  <circle cx="66" cy="66" r="48" fill="none" stroke="#e2e8f0" stroke-width="16"></circle>
+                  <circle data-role="donut-arc" cx="66" cy="66" r="48" fill="none" stroke="#162a3d" stroke-width="16" stroke-dasharray="0 301.59" stroke-linecap="round" transform="rotate(-90 66 66)"></circle>
+                  <text data-role="donut-text" x="66" y="71" text-anchor="middle" font-size="16" font-weight="700" fill="#162a3d">0%</text>
+                </svg>
+                <div class="legend-list">
+                  <div class="legend-item"><span class="dot" style="background:#162a3d;"></span><span data-role="leg-dispo">Disponible: 0</span></div>
+                  <div class="legend-item"><span class="dot" style="background:#e2e8f0; border:1px solid #cbd5e1;"></span><span data-role="leg-indispo">Indisponible: 0</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h2 class="panel-title">Répartition par Catégorie</h2><span class="panel-meta">MongoDB Aggregation</span></div>
+              <div data-role="cat-bars" class="bars-list"><div class="empty-msg">Chargement...</div></div>
+            </div>
+          </section>
+        </div>
+        <div id="view-abonnes" class="view-section">
+          <section class="split-member">
+            <div class="panel">
+              <div class="panel-head"><h2 class="panel-title">Nouvelle Inscription (Abonnement)</h2><span class="panel-meta">Génération automatique de carte</span></div>
+              <form id="abonneForm" class="member-form-grid">
+                <input type="text" id="abNom" class="span-2" placeholder="Nom et Prénom du lecteur" required />
+                <input type="email" id="abEmail" placeholder="Email (ex: lecteur@mail.com)" />
+                <input type="text" id="abTel" placeholder="Téléphone" />
+                <select id="abType"><option value="Étudiant">Étudiant</option><option value="Enseignant">Enseignant</option><option value="Public">Public</option></select>
+                <select id="abDuree"><option value="12">Validité : 12 mois</option><option value="6">Validité : 6 mois</option><option value="24">Validité : 24 mois</option></select>
+                <button type="submit" class="btn-primary span-2">Créer l'abonnement &amp; la carte</button>
+              </form>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h2 class="panel-title">Carte Lecteur Numérique</h2><button type="button" class="btn-sec" onclick="window.print()">Imprimer la carte</button></div>
+              <div id="printableCard" class="member-card">
+                <div class="member-card-top"><span class="member-card-brand">BiblioFlow · Carte Membre</span><span class="member-card-type" id="cardType">Étudiant</span></div>
+                <div class="member-card-name" id="cardName">Aucun abonné sélectionné</div>
+                <div class="member-card-contact" id="cardContact">Inscrivez un lecteur ou cliquez sur « Carte »</div>
+                <div class="member-card-footer">
+                  <div><div style="color:#94a3b8; font-size:10.5px;">N° CARTE</div><div class="member-code" id="cardCode">BIB-2026-0000</div></div>
+                  <div style="text-align:right;"><div style="color:#94a3b8; font-size:10.5px;">EXPIRE LE</div><div id="cardExp">--/--/----</div></div>
+                </div>
+              </div>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h2 class="panel-title">Liste des Abonnés Inscrits</h2><span class="panel-meta" id="abonnesCount">0 abonné(s)</span></div>
+            <div class="table-box">
+              <table>
+                <thead><tr><th>N° Carte</th><th>Nom Complet</th><th>Type</th><th>Contact</th><th>Expiration</th><th>Prêts en cours</th><th>Statut</th><th>Actions</th></tr></thead>
+                <tbody id="abonnesBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+        <div id="view-catalogue" class="view-section">
+          <section class="panel">
+            <div class="panel-head"><h2 class="panel-title">Liste des Livres &amp; Prêts</h2><span class="panel-meta" id="catalogueCount">0 livre(s)</span></div>
+            <div class="filter-strip">
+              <select id="etatFilter"><option value="">Tous les états</option><option value="true">Disponible</option><option value="false">Indisponible</option></select>
+              <select id="abonneSelect"><option value="">-- Choisir un abonné inscrit --</option></select>
+              <button type="button" class="btn-sec" onclick="resetFiltres()">Réinitialiser filtres</button>
+            </div>
+            <div class="table-box">
+              <table>
+                <thead><tr><th>Titre</th><th>Auteur</th><th>Catégorie</th><th>Année</th><th>Exemplaires</th><th>État</th><th>Actions</th></tr></thead>
+                <tbody id="livresBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+        <div id="view-add" class="view-section">
+          <section class="panel">
+            <div class="panel-head"><h2 class="panel-title">Ajouter un Livre</h2><span class="panel-meta">Validation Pydantic (1450–2026)</span></div>
+            <form id="livreForm" class="add-grid">
+              <input type="text" id="titre" placeholder="Titre" required />
+              <input type="text" id="auteur" placeholder="Auteur" required />
+              <input type="text" id="categorie" placeholder="Catégorie" required />
+              <input type="number" id="annee" placeholder="Année" value="2025" min="1450" max="2026" required />
+              <input type="number" id="exemplaires" placeholder="Exemplaires" value="1" min="0" required />
+              <button type="submit" class="btn-primary">Ajouter</button>
+            </form>
+          </section>
+        </div>
+        <div id="view-activity" class="view-section">
+          <section class="panel">
+            <div class="panel-head"><h2 class="panel-title">Historique des Emprunts &amp; Retours</h2><span class="panel-meta">Traçabilité par abonné</span></div>
+            <div class="table-box">
+              <table>
+                <thead><tr><th>Livre</th><th>Abonné</th><th>N° Carte</th><th>Action</th><th>Date</th></tr></thead>
+                <tbody id="empruntsBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+        <div id="view-analytics" class="view-section">
+          <section class="split-2">
+            <div class="panel">
+              <div class="panel-head"><h2 class="panel-title">Disponibilité Catalogue</h2><span class="panel-meta" data-role="dispo-pct">0%</span></div>
+              <div class="donut-wrap">
+                <svg width="132" height="132" viewBox="0 0 132 132">
+                  <circle cx="66" cy="66" r="48" fill="none" stroke="#e2e8f0" stroke-width="16"></circle>
+                  <circle data-role="donut-arc" cx="66" cy="66" r="48" fill="none" stroke="#162a3d" stroke-width="16" stroke-dasharray="0 301.59" stroke-linecap="round" transform="rotate(-90 66 66)"></circle>
+                  <text data-role="donut-text" x="66" y="71" text-anchor="middle" font-size="16" font-weight="700" fill="#162a3d">0%</text>
+                </svg>
+                <div class="legend-list">
+                  <div class="legend-item"><span class="dot" style="background:#162a3d;"></span><span data-role="leg-dispo">Disponible: 0</span></div>
+                  <div class="legend-item"><span class="dot" style="background:#e2e8f0; border:1px solid #cbd5e1;"></span><span data-role="leg-indispo">Indisponible: 0</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h2 class="panel-title">Répartition par Catégorie</h2><span class="panel-meta">MongoDB Aggregation</span></div>
+              <div data-role="cat-bars" class="bars-list"><div class="empty-msg">Chargement...</div></div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script>
+    const API_URL =
+      window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+        ? "http://localhost:8002"
+        : window.location.origin;
+    let abonnesCache = [];
+    const TITRES_VUES = {
+      "view-dashboard": "Welcome Amna !",
+      "view-abonnes": "Abonnés & Cartes Lecteur",
+      "view-catalogue": "Catalogue des Livres",
+      "view-add": "Ajouter un Livre",
+      "view-activity": "Prêts & Retours",
+      "view-analytics": "Statistiques & Répartition",
+    };
+    function changerVue(viewId, btn) {
+      document.querySelectorAll(".nav-item").forEach((el) => el.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      document.querySelectorAll(".view-section").forEach((sec) => sec.classList.remove("active-view"));
+      const activeSec = document.getElementById(viewId);
+      if (activeSec) activeSec.classList.add("active-view");
+      document.getElementById("sectionHeading").textContent = TITRES_VUES[viewId] || "BiblioFlow";
+    }
+    function afficherMessage(texte, erreur = false) {
+      const el = document.getElementById("msg");
+      el.textContent = texte;
+      el.className = `feedback ${erreur ? "fb-err" : "fb-ok"}`;
+    }
+    function afficherCarte(ab) {
+      if (!ab) return;
+      document.getElementById("cardType").textContent = ab.type_abonnement || "Étudiant";
+      document.getElementById("cardName").textContent = ab.nom_complet;
+      const contact = [ab.email, ab.telephone].filter(Boolean).join(" · ") || "Membre enregistré";
+      document.getElementById("cardContact").textContent = contact;
+      document.getElementById("cardCode").textContent = ab.code_carte;
+      document.getElementById("cardExp").textContent = ab.date_expiration ? new Date(ab.date_expiration).toLocaleDateString() : "--/--/----";
+    }
+    function resetFiltres() {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("etatFilter").value = "";
+      chargerLivres();
+    }
+    function renderDonut(dispo, total) {
+      const pct = total > 0 ? Math.round((dispo / total) * 100) : 0;
+      const indispo = Math.max(total - dispo, 0);
+      const circumference = 2 * Math.PI * 48;
+      const dash = (pct / 100) * circumference;
+      document.querySelectorAll('[data-role="donut-arc"]').forEach((el) => el.setAttribute("stroke-dasharray", `${dash} ${circumference}`));
+      document.querySelectorAll('[data-role="donut-text"]').forEach((el) => (el.textContent = `${pct}%`));
+      document.querySelectorAll('[data-role="dispo-pct"]').forEach((el) => (el.textContent = `${pct}% disponible`));
+      document.querySelectorAll('[data-role="leg-dispo"]').forEach((el) => (el.textContent = `Disponible: ${dispo}`));
+      document.querySelectorAll('[data-role="leg-indispo"]').forEach((el) => (el.textContent = `Indisponible: ${indispo}`));
+    }
+    function renderCategories(items, totalTitres) {
+      document.querySelectorAll('[data-role="cat-bars"]').forEach((box) => {
+        box.innerHTML = "";
+        if (!items || items.length === 0) { box.innerHTML = `<div class="empty-msg">Aucune donnée de catégorie.</div>`; return; }
+        items.slice(0, 6).forEach((c) => {
+          const pct = totalTitres > 0 ? Math.max(Math.round((c.titres / totalTitres) * 100), 6) : 0;
+          const row = document.createElement("div");
+          row.className = "bar-row";
+          row.innerHTML = `<div class="bar-name">${c.categorie}</div><div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div></div><div class="bar-val">${c.titres} (${c.exemplaires} ex.)</div>`;
+          box.appendChild(row);
+        });
+      });
+    }
+    async function chargerStats() {
+      const res = await fetch(`${API_URL}/stats`);
+      if (!res.ok) return;
+      const s = await res.json();
+      const indispo = Math.max((s.total_titres || 0) - (s.disponibles_titres || 0), 0);
+      document.querySelectorAll('[data-kpi="titres"]').forEach((el) => (el.textContent = s.total_titres));
+      document.querySelectorAll('[data-kpi="abonnes"]').forEach((el) => (el.textContent = s.abonnes_actifs ?? 0));
+      document.querySelectorAll('[data-kpi="exemplaires"]').forEach((el) => (el.textContent = s.total_exemplaires));
+      document.querySelectorAll('[data-kpi="indisponibles"]').forEach((el) => (el.textContent = indispo));
+      renderDonut(s.disponibles_titres, s.total_titres);
+      renderCategories(s.par_categorie, s.total_titres);
+    }
+    async function chargerAbonnes() {
+      const res = await fetch(`${API_URL}/abonnes`);
+      if (!res.ok) return;
+      abonnesCache = await res.json();
+      document.getElementById("abonnesCount").textContent = `${abonnesCache.length} abonné(s)`;
+      const select = document.getElementById("abonneSelect");
+      const prevVal = select.value;
+      select.innerHTML = `<option value="">-- Choisir un abonné inscrit --</option>`;
+      abonnesCache.forEach((ab) => {
+        const opt = document.createElement("option");
+        opt.value = ab.id;
+        opt.textContent = `${ab.code_carte} — ${ab.nom_complet} (${ab.actif ? "Actif" : "Expiré"})`;
+        select.appendChild(opt);
+      });
+      if (prevVal) select.value = prevVal;
+      const tbody = document.getElementById("abonnesBody");
+      tbody.innerHTML = "";
+      if (abonnesCache.length === 0) { tbody.innerHTML = `<tr><td colspan="8" class="empty-msg">Aucun abonné inscrit pour le moment.</td></tr>`; return; }
+      if (document.getElementById("cardCode").textContent === "BIB-2026-0000") afficherCarte(abonnesCache[0]);
+      abonnesCache.forEach((ab) => {
+        const tr = document.createElement("tr");
+        const contact = [ab.email, ab.telephone].filter(Boolean).join(" · ") || "—";
+        tr.innerHTML = `
+          <td><strong>${ab.code_carte}</strong></td>
+          <td><strong>${ab.nom_complet}</strong></td>
+          <td>${ab.type_abonnement}</td>
+          <td>${contact}</td>
+          <td>${new Date(ab.date_expiration).toLocaleDateString()}</td>
+          <td><strong>${ab.emprunts_en_cours}</strong></td>
+          <td><span class="pill ${ab.actif ? "pill-ok" : "pill-no"}">${ab.actif ? "Actif" : "Expiré"}</span></td>
+          <td><div class="row-actions">
+            <button type="button" class="act-btn act-card" onclick='afficherCarte(${JSON.stringify(ab)})'>Carte</button>
+            <button type="button" class="act-btn act-ret" onclick="renouvelerAbonne('${ab.id}')">+1 An</button>
+            <button type="button" class="act-btn act-del" onclick="supprimerAbonne('${ab.id}')">Supprimer</button>
+          </div></td>`;
+        tbody.appendChild(tr);
+      });
+    }
+    async function chargerLivres() {
+      const params = new URLSearchParams();
+      const q = document.getElementById("searchInput").value.trim();
+      const etat = document.getElementById("etatFilter").value;
+      if (q) params.set("q", q);
+      if (etat !== "") params.set("disponible", etat);
+      const url = params.toString() ? `${API_URL}/livres?${params.toString()}` : `${API_URL}/livres`;
+      const res = await fetch(url);
+      const livres = await res.json();
+      const tbody = document.getElementById("livresBody");
+      tbody.innerHTML = "";
+      document.getElementById("catalogueCount").textContent = `${livres.length} livre(s)`;
+      if (livres.length === 0) { tbody.innerHTML = `<tr><td colspan="7" class="empty-msg">Aucun livre trouvé.</td></tr>`; return; }
+      livres.forEach((l) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${l.titre}</strong></td><td>${l.auteur}</td><td>${l.categorie}</td><td>${l.annee}</td><td><strong>${l.exemplaires}</strong></td>
+          <td><span class="pill ${l.disponible ? "pill-ok" : "pill-no"}">${l.disponible ? "Disponible" : "Indisponible"}</span></td>
+          <td><div class="row-actions">
+            <button type="button" class="act-btn act-emp" ${l.exemplaires <= 0 ? "disabled" : ""} onclick="actionLivre('${l.id}', 'emprunter')">Emprunter</button>
+            <button type="button" class="act-btn act-ret" onclick="actionLivre('${l.id}', 'retourner')">Retourner</button>
+            <button type="button" class="act-btn act-del" onclick="supprimerLivre('${l.id}')">Supprimer</button>
+          </div></td>`;
+        tbody.appendChild(tr);
+      });
+    }
+    async function chargerEmprunts() {
+      const res = await fetch(`${API_URL}/emprunts`);
+      const items = await res.json();
+      const tbody = document.getElementById("empruntsBody");
+      tbody.innerHTML = "";
+      if (items.length === 0) { tbody.innerHTML = `<tr><td colspan="5" class="empty-msg">Aucune opération enregistrée.</td></tr>`; return; }
+      items.forEach((item) => {
+        const isEmp = item.action === "EMPRUNT";
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td><strong>${item.titre}</strong></td><td>${item.emprunteur}</td><td>${item.code_carte || "—"}</td><td><span class="pill ${isEmp ? "pill-emp" : "pill-ok"}">${item.action}</span></td><td>${new Date(item.date).toLocaleString()}</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+    async function rafraichirTout() { await Promise.all([chargerAbonnes(), chargerLivres(), chargerEmprunts(), chargerStats()]); }
+    document.getElementById("searchInput").addEventListener("input", () => {
+      if (document.getElementById("searchInput").value.trim() !== "") changerVue("view-catalogue", document.querySelector('.nav-item[data-view="view-catalogue"]'));
+      chargerLivres();
+    });
+    document.getElementById("etatFilter").addEventListener("change", chargerLivres);
+    document.getElementById("abonneForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        nom_complet: document.getElementById("abNom").value.trim(),
+        email: document.getElementById("abEmail").value.trim(),
+        telephone: document.getElementById("abTel").value.trim(),
+        type_abonnement: document.getElementById("abType").value,
+        duree_mois: Number(document.getElementById("abDuree").value),
+      };
+      const res = await fetch(`${API_URL}/abonnes`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      if (res.ok) {
+        const created = await res.json();
+        e.target.reset();
+        afficherCarte(created);
+        afficherMessage(`Abonné inscrit ! Carte générée : ${created.code_carte}`);
+        await rafraichirTout();
+      } else {
+        const err = await res.json().catch(() => ({}));
+        afficherMessage(err.detail || "Erreur lors de l'inscription.", true);
+      }
+    });
+    async function renouvelerAbonne(id) {
+      const res = await fetch(`${API_URL}/abonnes/${id}/renouveler`, { method: "POST" });
+      if (res.ok) { const updated = await res.json(); afficherCarte(updated); afficherMessage(`Abonnement renouvelé pour ${updated.nom_complet}.`); rafraichirTout(); }
+    }
+    async function supprimerAbonne(id) {
+      await fetch(`${API_URL}/abonnes/${id}`, { method: "DELETE" });
+      afficherMessage("Abonné supprimé.");
+      rafraichirTout();
+    }
+    document.getElementById("livreForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const anneeVal = Number(document.getElementById("annee").value);
+      const anneeMax = new Date().getFullYear();
+      const payload = {
+        titre: document.getElementById("titre").value.trim(),
+        auteur: document.getElementById("auteur").value.trim(),
+        categorie: document.getElementById("categorie").value.trim(),
+        annee: anneeVal,
+        exemplaires: Number(document.getElementById("exemplaires").value),
+        disponible: Number(document.getElementById("exemplaires").value) > 0,
+      };
+      const res = await fetch(`${API_URL}/livres`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      if (res.ok) {
+        e.target.reset();
+        document.getElementById("annee").value = anneeMax;
+        document.getElementById("exemplaires").value = 1;
+        afficherMessage("Livre ajouté avec succès dans MongoDB.");
+        await rafraichirTout();
+        changerVue("view-catalogue", document.querySelector('.nav-item[data-view="view-catalogue"]'));
+      }
+    });
+    async function actionLivre(id, typeAction) {
+      const abonneId = document.getElementById("abonneSelect").value;
+      if (typeAction === "emprunter" && !abonneId) { afficherMessage("Veuillez sélectionner un abonné inscrit avant d'enregistrer un emprunt.", true); return; }
+      const ab = abonnesCache.find((x) => x.id === abonneId);
+      const res = await fetch(`${API_URL}/livres/${id}/${typeAction}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ abonne_id: abonneId || null, emprunteur: ab ? ab.nom_complet : "Lecteur" }),
+      });
+      if (res.ok) { afficherMessage(typeAction === "emprunter" ? "Emprunt enregistré pour l'abonné." : "Retour enregistré."); rafraichirTout(); }
+      else { const errData = await res.json().catch(() => ({})); afficherMessage(errData.detail || "Action impossible.", true); }
+    }
+    async function supprimerLivre(id) {
+      await fetch(`${API_URL}/livres/${id}`, { method: "DELETE" });
+      afficherMessage("Livre supprimé.");
+      rafraichirTout();
+    }
+    rafraichirTout();
+  </script>
+</body>
+</html>
