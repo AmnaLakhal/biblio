@@ -20,7 +20,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-MONGO_URL = os.getenv("MONGO_URL", "mongodb://localhost:27017")
+MONGO_URL = os.getenv("MONGO_URL", "mongodb+srv://lakhalamna162_db_user:DBuj0Za22rKDOAZV@biblioflow-cluster.e3zhzzg.mongodb.net/biblioflow?retryWrites=true&w=majority")
 client = MongoClient(MONGO_URL)
 db = client["bibliotheque_db"]
 livres_col = db["livres"]
